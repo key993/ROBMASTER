@@ -17,7 +17,7 @@
 - 支持红方步兵装甲板、蓝方步兵装甲板两类目标分类检测
 - 支持本地图片、视频文件的装甲板检测，自动输出带标注框的结果文件
 - 针对装甲板小目标、远距离、倾斜角度场景做适配优化，降低赛场背景误检
-- 开箱即用，提供训练、推理全套命令，兼容 Ultralytics 原生 CLI 调用
+- 开箱即用，兼容 Ultralytics 原生 CLI 调用，可直接复现训练与推理流程
 
 ---
 
@@ -29,12 +29,7 @@
 - PyTorch == 2.12.0
 
 ### 安装步骤
-1.  克隆仓库
-```bash
-git clone <你的仓库地址>
-cd LF-Armor-Detection
-```
-
+1.  进入项目根目录 `armor_dataset`
 2.  安装依赖
 ```bash
 pip install -r requirements.txt
@@ -56,6 +51,9 @@ pip install -r requirements.txt
 模型训练时自动按比例拆分数据集：
 - **训练集**：约 155 张图片，用于模型权重迭代更新
 - **验证集**：45 张图片，共 69 个装甲板标注实例，用于评估模型泛化能力
+
+### 配置文件
+数据集路径、类别等配置定义在根目录的 `dataset.yaml` 中。
 
 ---
 
@@ -95,11 +93,7 @@ pip install -r requirements.txt
 > 单图推理耗时：预处理 0.7ms + 推理 43.1ms + 后处理 1.2ms（CPU 环境）
 
 ### 视频追踪结果
-以下为模型对赛场视频的装甲板识别追踪效果
-
-
-
-
+视频检测结果保存在 `train/weights/runs/detect/predict-5/` 目录下，包含带检测框的完整输出视频。
 
 效果说明：模型可稳定识别视频中移动的步兵装甲板，准确区分红蓝阵营，在常规赛场动态场景下可完成连续追踪。
 
@@ -108,35 +102,53 @@ pip install -r requirements.txt
 ## 🚀 使用方法
 ### 1. 单张图片检测
 ```bash
-yolo detect predict model=./weights/best.pt source=./test_images/test.jpg save=True
+yolo detect predict model=./train/weights/best.pt source=./images/测试图片.jpg save=True
 ```
 
 ### 2. 视频检测与追踪
 ```bash
-yolo detect predict model=./weights/best.pt source=./test_video.mp4 save=True save-txt=True
+yolo detect predict model=./train/weights/best.pt source=你的视频路径.mp4 save=True save-txt=True
 ```
 
 ### 3. 重新训练模型
 ```bash
-yolo detect train data=./data/armor.yaml model=yolov8n.pt epochs=50 batch=8 imgsz=640
+yolo detect train data=./dataset.yaml model=yolov8n.pt epochs=50 batch=8 imgsz=640
 ```
 
 ---
 
 ## 📁 项目目录结构
 ```
-LF-Armor-Detection/
-├── data/               # 数据集配置文件（armor.yaml）
-├── dataset/            # YOLO 格式标注数据集
-│   ├── images/
-│   └── labels/
-├── weights/            # 训练好的模型权重
-│   ├── best.pt         # 验证集最优权重
-│   └── shturl.         # 最终轮次权重
-├── demo/               # 检测效果演示视频
-├── test_images/        # 测试用图片
-├── requirements.txt    # 依赖清单
-└── README.md
+armor_dataset/
+├── images/                     # 数据集原图（红蓝装甲板图片共200张）
+├── labels/                     # YOLO格式标注文件，与图片一一对应
+├── dataset.yaml                # 数据集配置文件（类别、路径定义）
+├── requirements.txt            # 项目依赖清单
+├── README.md                   # 项目说明文档
+└── train/                      # 模型训练完整输出结果
+    ├── weights/                # 训练生成的模型权重
+    │   ├── best.pt             # 验证集最优权重
+    │   ├── last.pt             # 最后一轮训练权重
+    │   └── runs/               # 模型推理检测输出结果
+    │       └── detect/
+    │           ├── predict-3/
+    │           ├── predict-4/
+    │           └── predict-5/  # 最终视频检测结果所在目录
+    ├── args.yaml               # 本次训练完整参数记录
+    ├── results.png             # 训练指标变化曲线图
+    ├── results.csv             # 训练指标详细数据
+    ├── BoxPR_curve.png         # 精确率-召回率曲线
+    ├── BoxF1_curve.png         # F1分数曲线
+    ├── BoxP_curve.png          # 精确率变化曲线
+    ├── BoxR_curve.png          # 召回率变化曲线
+    ├── confusion_matrix.png    # 混淆矩阵
+    ├── confusion_matrix_normalized.png  # 归一化混淆矩阵
+    ├── labels.png              # 数据集标签统计
+    ├── train_batch0.jpg        # 训练批次样本可视化
+    ├── train_batch1.jpg
+    ├── val_batch0_pred.jpg     # 验证集预测效果可视化
+    ├── val_batch1_pred.jpg
+    └── val_batch2_pred.jpg
 ```
 
 ---
