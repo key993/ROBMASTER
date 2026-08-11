@@ -110,7 +110,17 @@ yolo detect predict model=./train/weights/best.pt source=./images/测试图片.j
 yolo detect predict model=./train/weights/best.pt source=你的视频路径.mp4 save=True save-txt=True
 ```
 
-### 3. 重新训练模型
+### 3. Python 脚本视频推理（predict code.py）
+该脚本等价于命令：
+yolo predict model=runs/detect/train/weights/best.pt source=D:\test_video.mp4
+脚本仅调用 Ultralytics YOLOv8 官方 API，未修改 YOLO 底层网络代码。
+将训练得到的权重 best.pt 和待检测视频放置到脚本同级目录
+修改脚本底部 MODEL、VIDEO 为本地真实文件路径
+终端运行脚本
+bash
+python predict_video.py
+推理输出视频自动保存至 runs/predict/ 目录。
+### 4. 重新训练模型
 ```bash
 yolo detect train data=./dataset.yaml model=yolov8n.pt epochs=50 batch=8 imgsz=640
 ```
